@@ -5,6 +5,7 @@ import {
   IndividualBatchSchema,
   InterpretationResultSchema,
   SynthesisSchema,
+  normalizeSynthesisPayload,
   summarizeZodError,
   validateAgainstEvidence,
   type IndividualReading,
@@ -146,7 +147,7 @@ export async function generateInterpretation(entitlementId: string) {
     let synthesis = await provider.completeJson({ system: prompts.synthesis, user: synthesisUser });
     inputTokens += synthesis.usage?.inputTokens ?? 0;
     outputTokens += synthesis.usage?.outputTokens ?? 0;
-    let synthesisParsed = SynthesisSchema.safeParse(synthesis.json);
+    let synthesisParsed = SynthesisSchema.safeParse(normalizeSynthesisPayload(synthesis.json));
     let result: InterpretationResult | null = synthesisParsed.success
       ? { ...synthesisParsed.data, individual_readings: readings }
       : null;
@@ -162,11 +163,11 @@ export async function generateInterpretation(entitlementId: string) {
       logEvent("error", "reading_batch_rejected", { stage: "synthesis", reason: reason.slice(0, 300) });
       synthesis = await provider.completeJson({
         system: prompts.synthesis,
-        user: `${synthesisUser}\n\nA resposta anterior falhou na validação (${reason}). Corrija o JSON sem inventar ids. Não copie disclaimers; evite afirmar diagnóstico, destino fixo ou evento futuro sobre a pessoa.`,
+        user: `${synthesisUser}\n\nA resposta anterior falhou na validação (${reason}). Corrija o JSON sem inventar ids. closing_reflection é uma string com os insights escritos no texto, não uma lista nem um objeto, e precisa ter corpo suficiente. Não copie disclaimers; evite afirmar diagnóstico, destino fixo ou evento futuro sobre a pessoa.`,
       });
       inputTokens += synthesis.usage?.inputTokens ?? 0;
       outputTokens += synthesis.usage?.outputTokens ?? 0;
-      synthesisParsed = SynthesisSchema.safeParse(synthesis.json);
+      synthesisParsed = SynthesisSchema.safeParse(normalizeSynthesisPayload(synthesis.json));
       result = synthesisParsed.success ? { ...synthesisParsed.data, individual_readings: readings } : null;
       evidenceErrors = result
         ? validateAgainstEvidence({

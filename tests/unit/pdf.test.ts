@@ -2,9 +2,9 @@ import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { buildNatalChart } from "@/features/astrology/wheel";
 import { officialCatalog } from "@/features/missions/catalog";
-import { CARTOGRAPHY_CLOSING, INSPIRATION_IMPACT, INSPIRATION_TITLE, OPENING_COPY } from "@/features/reading/pdf-copy";
+import { CARTOGRAPHY_CLOSING, GUIDE_PARAGRAPHS, INSPIRATION_IMPACT, INSPIRATION_TITLE } from "@/features/reading/pdf-copy";
 import { pdfImageDataUri, isPdfEmbeddableImage, guessImageContentType } from "@/features/reading/pdf-images";
-import { activationLead, orderedActivations, uniqueCodes } from "@/features/reading/pdf-structure";
+import { activationLead, formatPdfPlace, orderedActivations, uniqueCodes } from "@/features/reading/pdf-structure";
 import { sanitizePdfText, withoutEmDash } from "@/features/reading/pdf-text";
 import { renderReportPdf } from "@/server/services/pdf";
 import type { MissionActivation } from "@/features/missions/activate";
@@ -120,10 +120,11 @@ describe("estrutura editorial do PDF", () => {
   });
 
   it("abre com o convite oficial dos Códigos da Missão", () => {
-    const copy = OPENING_COPY.join(" ");
+    const copy = GUIDE_PARAGRAPHS.join(" ");
     expect(copy).toMatch(/36 arquétipos/);
-    expect(copy).toMatch(/15 pontos ativados/);
     expect(copy).toMatch(/Sol, Lua, Ascendente/);
+    expect(formatPdfPlace("Porto Alegre, RS, Brasil")).toBe("Porto Alegre – RS – Brasil");
+    expect(formatPdfPlace("Santa Rosa")).toBe("Santa Rosa");
     expect(INSPIRATION_IMPACT).toBe("A MAIOR MISSÃO É RELEMBRAR QUEM SOMOS.");
   });
 
@@ -169,15 +170,20 @@ describe("documento da leitura", () => {
     expect(pdf.byteLength).toBeGreaterThan(2000);
     const text = pdfText(pdf);
     expect(text).toContain("36 arquétipos");
+    expect(text).toContain("MARIA TESTE");
+    expect(text).toContain("21/03/1990");
+    expect(text).toContain("14:30");
+    expect(text).toContain("Porto Alegre");
     expect(text).toContain(INSPIRATION_IMPACT);
     expect(text).toContain(INSPIRATION_TITLE);
     expect(text).toMatch(/cartografia simb/);
     expect(text).toContain("As");
     expect(text).toContain("Mc");
-    expect(text).toContain("Seu Sol");
-    expect(text).toContain("01");
-    expect(text).toContain("4,20");
-    expect(text).not.toMatch(/′|″/);
+    expect(text).toContain("SOL");
+    expect(text).toContain("Soberana do horizonte");
+    expect(text).toContain("4°12'");
+    expect(text).toContain("PARA REFLETIR");
+    expect(text).toContain("Veio abrir caminhos");
     expect(text).not.toContain("Pergunta para observar");
     expect(text).not.toContain("ac-mercury");
     expect(text).not.toContain("sagitario-2");

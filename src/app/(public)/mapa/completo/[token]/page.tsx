@@ -91,8 +91,8 @@ export default async function CompleteReadingPage({ params }: { params: Promise<
                 <p className="mt-2 leading-7">{pattern.insight}</p>
               </article>
             ))}
-            <p className="leading-7">{interpretation.overall_synthesis}</p>
-            <p className="leading-7">{interpretation.closing_reflection}</p>
+            <p className="leading-7 whitespace-pre-line">{interpretation.overall_synthesis}</p>
+            <p className="leading-7 whitespace-pre-line">{interpretation.closing_reflection}</p>
           </section>
         ) : null}
         <Link href={`/mapa/resultado/${token}`} className="text-sm text-wine">

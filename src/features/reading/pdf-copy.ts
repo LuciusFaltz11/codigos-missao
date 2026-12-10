@@ -1,27 +1,27 @@
 export const COVER_BRAND = "CÓDIGOS DA MISSÃO";
-export const COVER_TAGLINE = "Uma jornada de autoconhecimento através dos seus arquétipos";
-export const COVER_KICKER = "Sua leitura pessoal";
-export const COVER_RIGHTS = "Direitos reservados. Códigos da Missão.";
+export const COVER_READING = "Leitura Personalizada";
 
-export const COVER_WELCOME = [
-  "Este é um convite para reconhecer as forças que habitam sua história, observar os caminhos pelos quais elas se expressam e descobrir o que pode emergir quando luz e sombra são acolhidas como partes de um mesmo processo de consciência.",
-  "Cada Código abre uma possibilidade de olhar para si. O sentido mais profundo nasce do encontro entre eles, e daquilo que você reconhece nessa jornada.",
+export const GUIDE_TITLE = "Como aproveitar esta experiência";
+export const GUIDE_PARAGRAPHS = [
+  "Os Códigos da Missão são uma experiência individual de autoconhecimento que conecta astrologia, arquétipos, Luz e Sombra, oferecendo novas perspectivas sobre quem você é e sobre os caminhos que pode construir.",
+  "A partir dos seus dados de nascimento, são identificados os pontos astrológicos do seu mapa. Cada um corresponde a um Código, interpretado por meio dos 36 arquétipos originais, considerando o signo, o grau, o decanato e a casa. Entre esses pontos estão Sol, Lua, Ascendente, planetas, Quíron, Nodos Lunares e Roda da Fortuna.",
+  "Cada interpretação apresenta o arquétipo, seu verbo central e as expressões oficiais de Luz e Sombra. Ao final, os Códigos se encontram numa síntese que relaciona potenciais, desafios e temas recorrentes.",
 ];
-
-export const OPENING_COPY = [
-  "O Códigos da Missão é um convite a atravessar as camadas mais profundas do autoconhecimento, utilizando a linguagem simbólica da Astrologia para acessar e revelar diferentes expressões da alma.",
-  "Mais do que interpretar posições astrológicas, esta metodologia autoral traduz as forças presentes no mapa natal por meio de 36 arquétipos, relacionados aos 12 signos do zodíaco e aos seus três decanatos. Cada arquétipo carrega um verbo central e duas expressões complementares: a Luz, que revela potenciais, talentos e forças essenciais; e a Sombra, que ilumina padrões, desafios e aspectos que pedem reconhecimento e integração.",
-  "A partir de 15 pontos ativados no seu mapa natal, são identificados os Códigos que compõem esta leitura: Sol, Lua, Ascendente, planetas, Quíron, Nodos Lunares e Roda da Fortuna. Cada posicionamento revela uma perspectiva singular da sua experiência, e cada Código abre uma nova possibilidade de reconhecimento.",
-  "Ao percorrer essas ativações, você encontrará diferentes expressões da sua essência. Algumas podem ressoar com aquilo que você já reconhece em si; outras podem revelar dimensões ainda pouco exploradas, provocar novas percepções ou convidar a olhar para aspectos que permaneceram à sombra. É no encontro entre esses arquétipos que conexões, recorrências e contrastes começam a ganhar significado, compondo uma visão mais ampla e integrada da sua jornada.",
-  "Esta não é uma leitura astrológica convencional, nem uma definição sobre quem você é ou sobre quem deveria se tornar. É um mergulho simbólico e terapêutico nas forças que habitam sua história, um processo contínuo de descoberta, consciência e integração. Afinal, a essência não se revela de uma só vez: cada camada reconhecida abre espaço para um olhar mais profundo sobre si.",
-  "Você não precisa se tornar alguém diferente. Pode começar reconhecendo, acolhendo e integrando quem já existe em você.",
+export const GUIDE_TIPS_TITLE = "Dicas para a sua leitura";
+export const GUIDE_TIPS = [
+  "Permita-se ler com calma, sem a necessidade de compreender tudo racionalmente ou encontrar um significado imediato em cada informação.",
+  "Observe o que desperta identificação, quais reflexões surgem e quais aspectos convidam você a olhar para si por uma nova perspectiva.",
+  "Você não precisa conhecer astrologia: a identificação e a interpretação dos Códigos já foram realizadas para você.",
+  "Você pode retornar a esta leitura sempre que desejar. Algumas percepções podem fazer sentido agora; outras podem ganhar novos significados ao longo das suas experiências.",
 ];
+export const GUIDE_DISCLAIMER =
+  "Este material não pretende definir quem você é, prever acontecimentos ou determinar seu destino. É um convite à observação, ao sentir e à reflexão. As escolhas e a maneira de integrar cada descoberta continuam sendo suas.";
+export const GUIDE_TABLE_TITLE = "Os Códigos ativados no seu mapa";
 
-export const OVERVIEW_TITLE = "Os Códigos que se revelam no seu mapa";
-export const OVERVIEW_TRANSITION =
-  "Cada ponto abre uma perspectiva. É no encontro entre essas perspectivas que o seu mapa começa a revelar novas conexões.";
+export const CODE_EXPRESSION_TITLE = "A expressão deste código";
+export const CODE_REFLECT_TITLE = "Para refletir";
+export const WHEEL_TITLE = "O seu mapa";
 
-export const DECK_TITLE = "As expressões que atravessam o seu mapa";
 export const SYNTHESIS_TITLE = "Quando os Códigos conversam entre si";
 
 export const CARTOGRAPHY_CLOSING =

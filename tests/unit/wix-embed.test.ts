@@ -9,7 +9,6 @@ import {
   wixChartReadyMessage,
 } from "@/features/integrations/wix-messages";
 import { corsHeadersForOrigin, parseOriginList, frameAncestorsDirective } from "@/features/integrations/wix-origins";
-import { twelveHourToBirthTime } from "@/features/integrations/wix-time";
 import { verifyTurnstileToken } from "@/server/security/turnstile";
 import { findRememberedWixChart, rememberWixChart, wixChartFingerprint } from "@/server/security/wix-chart-repeat";
 import {
@@ -42,17 +41,6 @@ describe("tokens e origens do embed Wix", () => {
     expect(corsHeadersForOrigin("https://valwilges.com.br", ["https://valwilges.com.br"])["Access-Control-Allow-Origin"]).toBe(
       "https://valwilges.com.br",
     );
-  });
-});
-
-describe("horário 12h do formulário Harmony", () => {
-  it("converte AM/PM para HH:MM 24h", () => {
-    expect(twelveHourToBirthTime("12", "00", "AM")).toBe("00:00");
-    expect(twelveHourToBirthTime("12", "15", "PM")).toBe("12:15");
-    expect(twelveHourToBirthTime("1", "05", "PM")).toBe("13:05");
-    expect(twelveHourToBirthTime("09", "30", "AM")).toBe("09:30");
-    expect(twelveHourToBirthTime("00", "00", "AM")).toBeNull();
-    expect(twelveHourToBirthTime("13", "00", "PM")).toBeNull();
   });
 });
 

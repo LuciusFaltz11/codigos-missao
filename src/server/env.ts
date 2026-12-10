@@ -45,7 +45,7 @@ export function getServerEnv() {
     geocodingProvider: read("GEOCODING_PROVIDER"),
     geocodingApiKey: read("GEOCODING_API_KEY"),
     cronSecret: read("CRON_SECRET"),
-    policyVersion: read("POLICY_VERSION") ?? "0.1.0-minuta",
+    policyVersion: read("POLICY_VERSION") ?? "1.0.0",
     turnstileSiteKey: read("NEXT_PUBLIC_TURNSTILE_SITE_KEY"),
     turnstileSecret: read("TURNSTILE_SECRET_KEY"),
     wixEmbedOrigins: parseOriginList(read("WIX_EMBED_ORIGINS")),

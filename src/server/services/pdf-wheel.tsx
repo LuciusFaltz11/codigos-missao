@@ -3,7 +3,7 @@ import { Circle, G, Line, Path, Svg, Text } from "@react-pdf/renderer";
 import { pointGlyphParts, signGlyphParts, type GlyphPart } from "@/features/astrology/glyph-paths";
 import { chartAngle, chartPoint, forwardMidpoint, signElement, type NatalChartView } from "@/features/astrology/wheel";
 
-const SIZE = 360;
+const SIZE = 470;
 const CENTER = SIZE / 2;
 const SCALE = SIZE / 520;
 const GOLD = "#C7A96B";

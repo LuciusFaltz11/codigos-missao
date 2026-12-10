@@ -93,16 +93,6 @@
   outline: none;
 }
 
-.wix-time {
-  gap: 4px;
-}
-
-.wix-time .wix-select {
-  width: auto;
-  min-width: 3.25rem;
-  flex: 1;
-}
-
 .wix-hint,
 .wix-error,
 .wix-success {

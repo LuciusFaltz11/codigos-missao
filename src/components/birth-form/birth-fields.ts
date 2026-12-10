@@ -1,8 +1,6 @@
 const currentYear = new Date().getFullYear();
 
 export const birthYears = Array.from({ length: currentYear - 1900 + 1 }, (_, index) => String(currentYear - index));
-export const birthHours = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, "0"));
-export const birthMinutes = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, "0"));
 
 export const birthMonths = [
   "Janeiro",
@@ -42,8 +40,34 @@ export function composeBirthDate(year: string, month: string, day: string, today
   return { ok: true as const, value: `${year}-${month}-${String(dayNumber).padStart(2, "0")}` };
 }
 
+export function maskBirthTimeInput(raw: string) {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
+export function parseBirthTimeInput(raw: string) {
+  const trimmed = raw.trim();
+  let hourText: string;
+  let minuteText: string;
+  if (trimmed.includes(":")) {
+    const [hour, minute, extra] = trimmed.split(":");
+    if (extra !== undefined || !hour?.length || minute === undefined) return null;
+    if (!/^\d{1,2}$/.test(hour) || !/^\d{2}$/.test(minute)) return null;
+    hourText = hour;
+    minuteText = minute;
+  } else {
+    const digits = trimmed.replace(/\D/g, "");
+    if (digits.length !== 3 && digits.length !== 4) return null;
+    hourText = digits.length === 3 ? digits.slice(0, 1) : digits.slice(0, 2);
+    minuteText = digits.slice(-2);
+  }
+  const hourNumber = Number(hourText);
+  const minuteNumber = Number(minuteText);
+  if (hourNumber > 23 || minuteNumber > 59) return null;
+  return `${String(hourNumber).padStart(2, "0")}:${minuteText}`;
+}
+
 export function composeBirthTime(hour: string, minute: string) {
-  if (!/^\d{2}$/.test(hour) || !/^\d{2}$/.test(minute)) return null;
-  if (Number(hour) > 23 || Number(minute) > 59) return null;
-  return `${hour}:${minute}`;
+  return parseBirthTimeInput(`${hour}:${minute}`);
 }

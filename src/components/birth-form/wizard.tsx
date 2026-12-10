@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { birthHours, birthMinutes, birthMonths, birthYears, composeBirthDate, composeBirthTime, daysInMonth } from "@/components/birth-form/birth-fields";
+import { birthMonths, birthYears, composeBirthDate, daysInMonth, maskBirthTimeInput, parseBirthTimeInput } from "@/components/birth-form/birth-fields";
 import { type CitySearchStatus } from "@/components/birth-form/city-autocomplete";
 import { CityPlaceField } from "@/components/birth-form/city-place-field";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export function BirthWizard() {
   const [cityStatus, setCityStatus] = useState<CitySearchStatus>(null);
   const [options, setOptions] = useState<TimeOption[]>([]);
   const [pending, setPending] = useState(false);
-  const [birth, setBirth] = useState({ year: "", month: "", day: "", hour: "", minute: "" });
+  const [birth, setBirth] = useState({ year: "", month: "", day: "", time: "" });
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -52,13 +52,13 @@ export function BirthWizard() {
 
   async function submit() {
     const date = composeBirthDate(birth.year, birth.month, birth.day);
-    const time = composeBirthTime(birth.hour, birth.minute);
+    const time = parseBirthTimeInput(birth.time);
     if (!date.ok) {
       toast.error(date.reason === "future" ? "A data de nascimento não pode estar no futuro." : "Essa data não existe.");
       return;
     }
     if (!time) {
-      toast.error("Informe a hora e o minuto do nascimento.");
+      toast.error("Informe o horário de nascimento.");
       return;
     }
     if (!form.cityLabel) return;
@@ -145,29 +145,18 @@ export function BirthWizard() {
       </div>
 
       <div className="grid gap-2">
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Hora">
-            <Select required value={birth.hour} onChange={(event) => updateBirth({ hour: event.target.value })}>
-              <option value="">—</option>
-              {birthHours.map((hour) => (
-                <option key={hour} value={hour}>
-                  {hour}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Minuto">
-            <Select required value={birth.minute} onChange={(event) => updateBirth({ minute: event.target.value })}>
-              <option value="">—</option>
-              {birthMinutes.map((minute) => (
-                <option key={minute} value={minute}>
-                  {minute}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
-        <p className="text-sm text-muted">A hora exata é necessária para as casas. Sem ela, o mapa não é calculado.</p>
+        <Field label="Horário de nascimento">
+          <Input
+            required
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="00:00"
+            maxLength={5}
+            value={birth.time}
+            onChange={(event) => updateBirth({ time: maskBirthTimeInput(event.target.value) })}
+          />
+        </Field>
+        <p className="text-sm text-muted">Formato 24 horas, por exemplo 14:30. A hora exata é necessária para as casas. Sem ela, o mapa não é calculado.</p>
       </div>
 
       <div className="grid gap-2 text-sm font-medium text-ink">
@@ -211,22 +200,21 @@ export function BirthWizard() {
         </fieldset>
       ) : null}
 
-      <div className="grid gap-3 text-sm">
-        <label className="flex items-start gap-3">
-          <input className="mt-1" type="checkbox" checked={form.acceptPrivacy} onChange={(event) => update({ acceptPrivacy: event.target.checked })} required />
-          <span>
-            Li e aceito a{" "}
-            <Link href="/privacidade" className="underline decoration-wine underline-offset-2">
-              política de privacidade
-            </Link>
-            .
-          </span>
-        </label>
-        <label className="flex items-start gap-3">
-          <input className="mt-1" type="checkbox" checked={form.marketingOptIn} onChange={(event) => update({ marketingOptIn: event.target.checked })} />
-          Quero receber comunicações. Este aceite é opcional.
-        </label>
-      </div>
+      <label className="flex items-start gap-3 text-sm">
+        <input
+          className="mt-1"
+          type="checkbox"
+          checked={form.acceptPrivacy}
+          onChange={(event) => update({ acceptPrivacy: event.target.checked, marketingOptIn: event.target.checked })}
+          required
+        />
+        <span>
+          Ao gerar seu mapa, você concorda em receber conteúdos por e-mail.{" "}
+          <Link href="/privacidade" className="underline decoration-wine underline-offset-2">
+            Política de privacidade
+          </Link>
+        </span>
+      </label>
 
       {message ? (
         <p role="alert" className="border-l-2 border-gold bg-canvas px-3 py-3 text-sm">

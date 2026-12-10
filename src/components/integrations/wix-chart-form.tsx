@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { birthMinutes, birthMonths, birthYears, composeBirthDate, daysInMonth } from "@/components/birth-form/birth-fields";
+import { birthMonths, birthYears, composeBirthDate, daysInMonth, maskBirthTimeInput, parseBirthTimeInput } from "@/components/birth-form/birth-fields";
 import { type CitySearchStatus } from "@/components/birth-form/city-autocomplete";
 import { CityPlaceField } from "@/components/birth-form/city-place-field";
 import { TurnstileField } from "@/components/integrations/turnstile-field";
@@ -11,11 +11,10 @@ import {
   postToWixParent,
   wixResizeMessage,
 } from "@/features/integrations/wix-messages";
-import { twelveHourHours, twelveHourToBirthTime } from "@/features/integrations/wix-time";
 import type { TimeOption } from "@/features/astrology/time";
 import "./wix-chart-form.css";
 
-type Birth = { year: string; month: string; day: string; hour: string; minute: string; period: "AM" | "PM" };
+type Birth = { year: string; month: string; day: string; time: string };
 
 const cityMessages: Record<Exclude<CitySearchStatus, null>, string> = {
   not_configured: "A busca de cidades não está configurada. Nenhuma coordenada será inventada.",
@@ -53,9 +52,7 @@ export function WixChartForm({
     year: "",
     month: "",
     day: "",
-    hour: "",
-    minute: "",
-    period: "AM",
+    time: "",
   });
 
   function update(partial: Partial<typeof form>) {
@@ -99,7 +96,7 @@ export function WixChartForm({
 
   async function submit() {
     const date = composeBirthDate(birth.year, birth.month, birth.day);
-    const time = twelveHourToBirthTime(birth.hour, birth.minute, birth.period);
+    const time = parseBirthTimeInput(birth.time);
     if (!date.ok) {
       setError(date.reason === "future" ? "A data de nascimento não pode estar no futuro." : "Essa data não existe.");
       return;
@@ -113,7 +110,7 @@ export function WixChartForm({
       return;
     }
     if (!form.acceptPrivacy) {
-      setError("O aceite da política de privacidade é necessário.");
+      setError("É necessário concordar para gerar o mapa.");
       return;
     }
     if (turnstileSiteKey && !turnstileToken) {
@@ -141,7 +138,7 @@ export function WixChartForm({
           cep: form.cep,
           offsetChoice: form.offsetChoice,
           acceptPrivacy: true,
-          marketingOptIn: false,
+          marketingOptIn: true,
           turnstileToken,
         }),
       });
@@ -285,53 +282,24 @@ export function WixChartForm({
       </div>
 
       <div className="wix-field">
-        <label className="wix-label" htmlFor="wix-hour">
+        <label className="wix-label" htmlFor="wix-birth-time">
           Horário de nascimento *
         </label>
-        <div className="wix-pill wix-time">
-          <select
-            id="wix-hour"
-            className="wix-select"
+        <span className="wix-pill">
+          <input
+            id="wix-birth-time"
+            className="wix-input"
             required
-            aria-label="Hora"
-            value={birth.hour}
-            onChange={(event) => updateBirth({ hour: event.target.value })}
-          >
-            <option value="">--</option>
-            {twelveHourHours.map((hour) => (
-              <option key={hour} value={hour}>
-                {hour}
-              </option>
-            ))}
-          </select>
-          <span aria-hidden>:</span>
-          <select
-            className="wix-select"
-            required
-            aria-label="Minuto"
-            value={birth.minute}
-            onChange={(event) => updateBirth({ minute: event.target.value })}
-          >
-            <option value="">--</option>
-            {birthMinutes.map((minute) => (
-              <option key={minute} value={minute}>
-                {minute}
-              </option>
-            ))}
-          </select>
-          <select
-            className="wix-select"
-            required
-            aria-label="Período"
-            value={birth.period}
-            onChange={(event) => updateBirth({ period: event.target.value === "PM" ? "PM" : "AM" })}
-          >
-            <option value="AM">AM</option>
-            <option value="PM">PM</option>
-          </select>
-        </div>
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="00:00"
+            maxLength={5}
+            value={birth.time}
+            onChange={(event) => updateBirth({ time: maskBirthTimeInput(event.target.value) })}
+          />
+        </span>
       </div>
-      <p className="wix-hint">A hora exata é necessária para as casas. Sem ela o mapa não é calculado corretamente.</p>
+      <p className="wix-hint">Formato 24 horas, por exemplo 14:30. A hora exata é necessária para as casas. Sem ela o mapa não é calculado corretamente.</p>
 
       <div className="wix-field">
         <label className="wix-label" htmlFor="wix-city">
@@ -375,11 +343,10 @@ export function WixChartForm({
           required
         />
         <span>
-          Li e aceito a{" "}
+          Ao gerar seu mapa, você concorda em receber conteúdos por e-mail.{" "}
           <a href={privacyUrl} target="_blank" rel="noopener noreferrer">
-            política de privacidade
+            Política de privacidade
           </a>
-          .
         </span>
       </label>
 

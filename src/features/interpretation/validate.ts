@@ -55,6 +55,68 @@ export function findForbiddenClaims(text: string): string[] {
   return FORBIDDEN_PATTERNS.filter((item) => item.pattern.test(text)).map((item) => item.id);
 }
 
+const REFLECTION_TITLES = ["title", "titulo", "título", "name", "tema", "theme", "headline"];
+const REFLECTION_BODIES = [
+  "text",
+  "texto",
+  "body",
+  "insight",
+  "orientation",
+  "orientacao",
+  "orientação",
+  "description",
+  "descricao",
+  "descrição",
+  "content",
+  "conteudo",
+  "conteúdo",
+];
+
+function reflectionField(record: Record<string, unknown>, keys: string[]) {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
+function reflectionItem(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "";
+  const record = value as Record<string, unknown>;
+  const title = reflectionField(record, REFLECTION_TITLES);
+  const body = reflectionField(record, REFLECTION_BODIES);
+  if (title && body) return `${title}\n${body}`;
+  if (title || body) return title || body;
+  return Object.values(record)
+    .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+    .map((item) => item.trim())
+    .join("\n");
+}
+
+/** O modelo às vezes devolve os insights como lista. A página e o schema guardam um texto só. */
+export function closingReflectionText(value: unknown): unknown {
+  if (typeof value === "string" || value == null) return value;
+  if (Array.isArray(value)) {
+    const parts = value.map(reflectionItem).filter(Boolean);
+    return parts.length > 0 ? parts.join("\n\n") : value;
+  }
+  if (typeof value === "object") {
+    const text = reflectionItem(value);
+    return text || value;
+  }
+  return value;
+}
+
+export function normalizeSynthesisPayload(payload: unknown): unknown {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return payload;
+  const record = payload as Record<string, unknown>;
+  if (!("closing_reflection" in record)) return payload;
+  const closing = closingReflectionText(record.closing_reflection);
+  if (closing === record.closing_reflection) return payload;
+  return { ...record, closing_reflection: closing };
+}
+
 export function summarizeZodError(error: z.ZodError): string {
   return error.issues
     .slice(0, 8)

@@ -42,6 +42,16 @@ export function formatDegree(degreeWithinSign: number): string {
   return `${degrees}°${String(minutes).padStart(2, "0")}′${String(seconds).padStart(2, "0")}″`;
 }
 
+/** Graus e minutos, só para exibição. A classificação do código continua no grau sem arredondar. */
+export function formatDegreeMinutes(degreeWithinSign: number): string {
+  if (!Number.isFinite(degreeWithinSign) || degreeWithinSign < 0 || degreeWithinSign >= 30) {
+    throw new Error("Grau fora do signo.");
+  }
+  const degrees = Math.floor(degreeWithinSign);
+  const minutes = Math.floor((degreeWithinSign - degrees) * 60);
+  return `${degrees}°${String(minutes).padStart(2, "0")}'`;
+}
+
 /** Só para exibição na listagem. A classificação do código continua no grau sem arredondar. */
 export function formatDegreeDecimal(degreeWithinSign: number): string {
   if (!Number.isFinite(degreeWithinSign) || degreeWithinSign < 0 || degreeWithinSign >= 30) {

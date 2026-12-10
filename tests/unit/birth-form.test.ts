@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { composeBirthDate, composeBirthTime, daysInMonth } from "@/components/birth-form/birth-fields";
+import { composeBirthDate, composeBirthTime, daysInMonth, maskBirthTimeInput, parseBirthTimeInput } from "@/components/birth-form/birth-fields";
 
 describe("data do formulário", () => {
   const today = new Date(2026, 9, 22);
@@ -21,6 +21,26 @@ describe("data do formulário", () => {
   it("monta 13:45", () => {
     expect(composeBirthTime("13", "45")).toBe("13:45");
     expect(composeBirthTime("24", "00")).toBeNull();
+  });
+
+  it("aceita horário 24h digitado e recusa hora ou minuto inválidos", () => {
+    expect(parseBirthTimeInput("9:30")).toBe("09:30");
+    expect(parseBirthTimeInput("09:30")).toBe("09:30");
+    expect(parseBirthTimeInput("930")).toBe("09:30");
+    expect(parseBirthTimeInput("0930")).toBe("09:30");
+    expect(parseBirthTimeInput("0:30")).toBe("00:30");
+    expect(parseBirthTimeInput("00:00")).toBe("00:00");
+    expect(parseBirthTimeInput("23:59")).toBe("23:59");
+    expect(parseBirthTimeInput("24:00")).toBeNull();
+    expect(parseBirthTimeInput("12:60")).toBeNull();
+    expect(parseBirthTimeInput("14:3")).toBeNull();
+  });
+
+  it("mascara a digitação como HH:MM", () => {
+    expect(maskBirthTimeInput("0930")).toBe("09:30");
+    expect(maskBirthTimeInput("14:30")).toBe("14:30");
+    expect(maskBirthTimeInput("9")).toBe("9");
+    expect(maskBirthTimeInput("14305")).toBe("14:30");
   });
 });
 

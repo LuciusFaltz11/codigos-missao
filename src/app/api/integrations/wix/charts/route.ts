@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     cep: parsed.data.cep,
     offsetChoice: parsed.data.offsetChoice,
     acceptPrivacy: true as const,
-    marketingOptIn: false,
+    marketingOptIn: parsed.data.marketingOptIn,
   };
   const fingerprint = wixChartFingerprint(chartInput);
   const remembered = findRememberedWixChart(fingerprint);

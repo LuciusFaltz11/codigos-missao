@@ -69,6 +69,15 @@ export function groupedActivations(activations: readonly MissionActivation[]) {
   })).filter((group) => group.activations.length > 0);
 }
 
+export function formatPdfPlace(label: string) {
+  const parts = label
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return label.trim();
+  return parts.join(" – ");
+}
+
 export function joinPt(items: readonly string[]) {
   if (items.length === 0) return "";
   if (items.length === 1) return items[0] ?? "";

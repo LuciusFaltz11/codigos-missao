@@ -9,7 +9,7 @@ import {
   provisionalSnapshot,
 } from "@/features/methodology/snapshot";
 import { toFreePreview, type PreparedChart } from "@/features/preview/redact";
-import { IndividualReadingSchema, validateAgainstEvidence, type InterpretationResult } from "@/features/interpretation/validate";
+import { IndividualReadingSchema, SynthesisSchema, normalizeSynthesisPayload, validateAgainstEvidence, type InterpretationResult } from "@/features/interpretation/validate";
 import {
   adminReadingNeedsRetry,
   adminReportDownloadable,
@@ -387,18 +387,46 @@ describe("ativações novas", () => {
   });
 });
 
+describe("fechamento da síntese", () => {
+  it("junta uma lista de insights no texto que o schema aceita", () => {
+    const raw = {
+      patterns: [],
+      overall_synthesis: "a".repeat(400),
+      closing_reflection: [
+        {
+          title: "Começar pelo que já está aqui",
+          text: "Observe um gesto pequeno que você adia e dê a ele um lugar no dia, sem transformar isso em meta absoluta.",
+        },
+        {
+          titulo: "Escutar o ritmo",
+          orientacao: "Quando duas partes suas pedirem coisas diferentes, nomeie as duas antes de escolher um caminho.",
+        },
+      ],
+      reflective_questions: ["O que permanece em observação nesta leitura?"],
+    };
+    expect(SynthesisSchema.safeParse(raw).success).toBe(false);
+    const parsed = SynthesisSchema.safeParse(normalizeSynthesisPayload(raw));
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data.closing_reflection).toContain("Começar pelo que já está aqui");
+    expect(parsed.data.closing_reflection).toContain("Escutar o ritmo");
+    expect(parsed.data.closing_reflection.length).toBeGreaterThanOrEqual(80);
+  });
+});
+
 describe("prompt híbrido", () => {
   it("sobe a versão e pede narrativa única sem blocos extras de Luz e Sombra", () => {
-    expect(PROMPT_VERSION).toBe("1.3.0");
-    expect(INDIVIDUAL_SYSTEM_PROMPT).toMatch(/2 a 3 parágrafos/);
+    expect(PROMPT_VERSION).toBe("1.4.1");
+    expect(INDIVIDUAL_SYSTEM_PROMPT).toMatch(/dois parágrafos/);
     expect(INDIVIDUAL_SYSTEM_PROMPT).toMatch(/matriz oficial/);
-    expect(INDIVIDUAL_SYSTEM_PROMPT).toMatch(/afirmação poética/);
+    expect(INDIVIDUAL_SYSTEM_PROMPT).toMatch(/De que forma/);
     expect(INDIVIDUAL_SYSTEM_PROMPT).not.toMatch(/light_expression \(40–80/);
     expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/code_repeated/);
     expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/house_concentration/);
     expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/node_axis/);
     expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/Afinidade interpretativa/);
-    expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/frase de impacto/);
+    expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/uma única string de texto/);
+    expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/análise não entra no JSON/);
     expect(IndividualReadingSchema.shape.interpretation).toBeDefined();
     expect(IndividualReadingSchema.shape.light_expression).toBeDefined();
     expect(IndividualReadingSchema.shape.shadow_expression).toBeDefined();
