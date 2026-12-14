@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChartReadingExperience, type ChartReadingPoint } from "@/components/chart/chart-reading";
-import { MissionCard } from "@/components/mission-cards/mission-card";
+import { CodeReadingSheet } from "@/components/mission-cards/code-reading-sheet";
 import { PageShell } from "@/components/site/chrome";
 import { formatBrl } from "@/lib/formatters";
 import { loadFreePreview } from "@/server/services/charts";
@@ -23,6 +23,11 @@ const errorCopy: Record<string, string> = {
   body_unavailable: "O motor não devolveu um ponto necessário. Nenhuma posição foi completada por aproximação.",
   sidereal_ayanamsa_unconfigured: "O zodíaco sideral ainda não tem ayanamsa definido. Nenhum deslocamento foi escolhido.",
 };
+
+function formatBirthDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
+}
 
 function previewPoints(preview: {
   freeActivation: {
@@ -88,81 +93,60 @@ export default async function PreviewPage({ params }: { params: Promise<{ token:
   return (
     <PageShell>
       <div className="mx-auto grid max-w-5xl gap-8 px-4 py-12">
-        <header className="grid gap-3">
-          <p className="text-sm text-muted">Resultado</p>
-          {free ? (
-            <>
-              <p className="text-sm font-semibold text-wine">
-                {free.pointLabel} encontra {free.archetype}
-              </p>
-              <h1 className="font-display text-4xl">{free.archetype}</h1>
-              <p className="text-lg font-semibold text-wine">{free.keyword}</p>
-              <p>
-                {free.pointLabel} · {free.signName} {free.degreeLabel} · decanato {free.decan} · casa {free.houseNumber}
-              </p>
-              <p className="text-sm text-muted">
-                Regente do decanato: {free.decanRuler}. Este regente não é o planeta que ativou o código.
-              </p>
-            </>
-          ) : (
-            <h1 className="font-display text-4xl">Seu mapa astral</h1>
-          )}
+        <header className="grid gap-2">
+          <h1 className="font-display text-4xl">{free ? "Seu primeiro Código" : "Seu mapa astral"}</h1>
           <p className="text-sm">
-            {preview.birth.cityLabel} · {preview.birth.localDate} · {preview.birth.localTime} · {preview.birth.timezone}
+            {preview.birth.cityLabel} · {formatBirthDate(preview.birth.localDate)} · {preview.birth.localTime} · {preview.birth.timezone}
           </p>
-          <p className="text-sm text-muted">
-            {(preview.errorCode && errorCopy[preview.errorCode]) || statusCopy[preview.status] || statusCopy.pending}
-          </p>
+          {preview.status !== "complete" || preview.errorCode ? (
+            <p className="text-sm text-muted">
+              {(preview.errorCode && errorCopy[preview.errorCode]) || statusCopy[preview.status] || statusCopy.pending}
+            </p>
+          ) : null}
         </header>
         {preview.notice ? <p className="border-l-2 border-gold bg-canvas px-4 py-3 text-sm">{preview.notice}</p> : null}
-        {preview.interpretationSummary ? (
-          <section className="grid gap-4 border-t border-gold bg-surface px-0 py-6">
-            <p className="text-sm font-semibold text-wine">Primeira leitura</p>
-            <h2 className="font-display text-3xl">{preview.interpretationSummary.kicker}</h2>
-            <p className="max-w-3xl text-lg leading-8">{preview.interpretationSummary.body}</p>
-            <p className="max-w-3xl leading-7 text-muted">{preview.interpretationSummary.invitation}</p>
-            <Link href={completeHref} className="ui-button mt-1 inline-flex w-fit rounded bg-wine px-4 py-3 font-semibold text-white hover:bg-wine-deep">
-              {completeLabel}
-            </Link>
-          </section>
+        {free ? (
+          <CodeReadingSheet
+            pointLabel={free.pointLabel}
+            archetype={free.archetype}
+            keyword={free.keyword}
+            signName={free.signName}
+            degreeLabel={free.degreeLabel}
+            houseNumber={free.houseNumber}
+            decan={free.decan}
+            decanRuler={free.decanRuler}
+            element={free.element}
+            light={free.light}
+            shadow={free.shadow}
+            imageUrl={free.imageUrl}
+            expression={preview.interpretationSummary?.body}
+          />
         ) : null}
         {preview.chart ? (
           <ChartReadingExperience
             chart={preview.chart}
             points={previewPoints(preview)}
             initialPointId={free?.pointId ?? null}
+            heading="O seu mapa"
             lockedCount={lockedCount}
             lockedAction={lockedAction}
+            showPanel={!free}
+            caption={
+              free
+                ? "O Código acima está marcado nesta roda. Os outros pontos mostram a posição, sem Luz, Sombra ou leitura."
+                : undefined
+            }
           />
-        ) : free ? (
-          <div className="grid items-start gap-8 md:grid-cols-[280px_1fr]">
-            <MissionCard
-              archetype={free.archetype}
-              keyword={free.keyword}
-              element={free.element}
-              signName={free.signName}
-              decan={free.decan}
-              light={free.light}
-              shadow={free.shadow}
-              imageUrl={free.imageUrl}
-            />
-            <div className="grid gap-3">
-              <h2 className="font-display text-3xl">{free.pointLabel}</h2>
-              <p>
-                {free.signName} {free.degreeLabel} · decanato {free.decan} · casa {free.houseNumber}
-              </p>
-              <p className="text-sm text-muted">Regente do decanato: {free.decanRuler}. Este regente não é o planeta que ativou o código.</p>
-            </div>
-          </div>
-        ) : (
+        ) : free ? null : (
           <p className="border border-border bg-surface p-6">Ainda não há um mapa calculado para mostrar.</p>
         )}
         <section className="border-t border-gold bg-wine px-6 py-8 text-white">
           <h2 className="font-display text-3xl">A leitura completa integra este mapa</h2>
           <p className="mt-3 max-w-2xl text-white/80">
-            {totalCodes > 1
-              ? `Além deste encontro, há ${lockedCount} ${lockedCount === 1 ? "outro Código" : "outros Códigos"} neste mapa. A leitura completa reúne cerca de ${totalCodes} Códigos, a Luz e a Sombra no contexto de cada ponto e uma síntese.`
-              : "A leitura completa reúne os Códigos deste mapa, a Luz e a Sombra no contexto de cada ponto e uma síntese."}
+            {preview.interpretationSummary?.invitation ??
+              (totalCodes > 1
+                ? `Além deste encontro, há ${lockedCount} ${lockedCount === 1 ? "outro Código" : "outros Códigos"} neste mapa. A leitura completa reúne cerca de ${totalCodes} Códigos, a Luz e a Sombra no contexto de cada ponto e uma síntese.`
+                : "A leitura completa reúne os Códigos deste mapa, a Luz e a Sombra no contexto de cada ponto e uma síntese.")}
           </p>
           <p className="mt-4 text-lg">{preview.price ? formatBrl(preview.price.cents) : "Preço ainda não publicado"}</p>
           <Link href={completeHref} className="ui-button mt-4 inline-flex rounded bg-white px-4 py-3 font-semibold text-wine hover:bg-canvas">

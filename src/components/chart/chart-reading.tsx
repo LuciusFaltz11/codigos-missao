@@ -128,6 +128,8 @@ export function ChartReadingExperience({
   lockedCount = 0,
   lockedAction,
   narrativePending = false,
+  showPanel = true,
+  caption,
 }: {
   chart: NatalChartView;
   points: ChartReadingPoint[];
@@ -136,6 +138,8 @@ export function ChartReadingExperience({
   lockedCount?: number;
   lockedAction?: ReactNode;
   narrativePending?: boolean;
+  showPanel?: boolean;
+  caption?: string;
 }) {
   const orderedPoints = useMemo(() => sortByNatalPoint(points, (item) => item.pointId), [points]);
   const fallbackId = orderedPoints.find((item) => item.unlocked)?.pointId ?? orderedPoints[0]?.pointId ?? null;
@@ -154,8 +158,14 @@ export function ChartReadingExperience({
 
   return (
     <section className="grid gap-8">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_320px]">
-        <div className="border border-border bg-surface p-4 sm:p-6 lg:sticky lg:top-8 lg:z-10 lg:self-start">
+      <div className={showPanel ? "grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_320px]" : "grid"}>
+        <div
+          className={
+            showPanel
+              ? "border border-border bg-surface p-4 sm:p-6 lg:sticky lg:top-8 lg:z-10 lg:self-start"
+              : "mx-auto w-full max-w-xl border border-border bg-surface p-4 sm:p-6"
+          }
+        >
           <NatalWheel
             chart={chart}
             heading={heading}
@@ -165,8 +175,9 @@ export function ChartReadingExperience({
             markerImages={markerImages}
             showPositions={false}
           />
+          {caption ? <p className="mt-4 text-sm text-muted">{caption}</p> : null}
         </div>
-        <div className="grid gap-5">
+        {showPanel ? <div className="grid gap-5">
           <div className="grid gap-3">
             <p className="text-sm font-semibold text-wine">Legenda</p>
             {unlocked.length > 0 ? (
@@ -211,8 +222,16 @@ export function ChartReadingExperience({
             lockedAction={lockedAction}
             narrativePending={narrativePending}
           />
-        </div>
+        </div> : null}
       </div>
+      {!showPanel && selected && !selected.unlocked ? (
+        <p className="flex flex-wrap items-center gap-3 text-sm text-muted">
+          <span>
+            {selected.pointLabel} está no mapa. O Código, a Luz e a Sombra deste ponto ficam na leitura completa.
+          </span>
+          {lockedAction}
+        </p>
+      ) : null}
       <nav aria-label="Pontos do mapa" className="grid gap-2">
         <p className="text-sm font-semibold text-wine">Pontos</p>
         <ul className="grid gap-2 sm:grid-cols-2">
